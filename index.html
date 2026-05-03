@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚖️ DOJ Tracker V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --or: #f97316;
+  --or2: #ea580c;
+  --or3: #fb923c;
+  --gold: #f59e0b;
+  --bg: #060300;
+  --bg2: #0d0500;
+  --bg3: #140800;
+  --surface: rgba(255,255,255,0.028);
+  --surface2: rgba(255,255,255,0.05);
+  --border: rgba(249,115,22,0.12);
+  --border2: rgba(249,115,22,0.25);
+  --txt: #f0e6d8;
+  --txt2: #b89472;
+  --muted: #6b4f38;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #60a5fa;
+  --r: 14px;
+  --r2: 20px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--bg);}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: var(--txt);
+  background:
+    radial-gradient(ellipse 120% 80% at 0% -10%, rgba(249,115,22,0.09) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 60% at 100% 110%, rgba(234,88,12,0.06) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(249,115,22,0.012) 60px, rgba(249,115,22,0.012) 61px),
+    repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(249,115,22,0.012) 60px, rgba(249,115,22,0.012) 61px),
+    #060300;
+  min-height: 100vh;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(249,115,22,0.3);border-radius:99px;}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  height: 64px;
+  background: rgba(6,3,0,0.85);
+  backdrop-filter: blur(32px) saturate(1.5);
+  border-bottom: 1px solid var(--border);
+}
+.ni {
+  max-width: 1300px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 100%; padding: 0 28px;
+}
+.logo {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none; cursor: pointer;
+}
+.logo-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 20px rgba(249,115,22,0.35);
+}
+.logo-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 3px; color: var(--or);
+  line-height: 1;
+}
+.logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 2px; font-family: 'JetBrains Mono', monospace; }
+.nl { display: flex; gap: 2px; align-items: center; }
+.na {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 10px;
+  text-decoration: none; color: var(--muted);
+  font-size: 12px; font-weight: 500; transition: all .2s;
+  cursor: pointer; border: none; background: none; font-family: 'DM Sans', sans-serif;
+}
+.na:hover { color: var(--txt2); background: rgba(255,255,255,0.04); }
+.na.on { background: rgba(249,115,22,0.1); color: var(--or); border: 1px solid rgba(249,115,22,0.2); }
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 8px rgba(34,197,94,0.6); animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.on { display: block; }
+
+.main { padding: 88px 0 80px; }
+.box { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+
+/* ── PAGE HEADER ── */
+.ph { padding: 24px 0 28px; }
+.pt {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px; letter-spacing: 3px;
+  background: linear-gradient(135deg, #f97316, #fbbf24 60%, #f97316);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.ps { font-size: 11px; color: var(--muted); margin-top:4px; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px;
+  margin-bottom: 16px;
+  position: relative; overflow: hidden;
+  transition: border-color .3s;
+}
+.card:hover { border-color: var(--border2); }
+.card::before {
+  content: ""; position: absolute; top:0; left:0; right:0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(249,115,22,0.4), transparent);
+}
+.ct {
+  font-size: 9px; font-weight: 700; color: var(--or);
+  text-transform: uppercase; letter-spacing: 3px;
+  margin-bottom: 18px; font-family: 'JetBrains Mono', monospace;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── FORMS ── */
+.fi { margin-bottom: 16px; }
+label { display: block; font-size: 10px; font-weight: 700; color: var(--or); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+input, select, textarea {
+  width: 100%; padding: 13px 16px;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.035);
+  color: var(--txt); font-size: 13px; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: all .25s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(249,115,22,0.45);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.09);
+  background: rgba(255,255,255,0.05);
+}
+select option { background: #130800; color: var(--txt); }
+textarea { resize: vertical; min-height: 90px; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 12px; border: none;
+  font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: all .2s; text-decoration: none; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.bp { background: linear-gradient(135deg,#f97316,#ea580c); color:#fff; box-shadow: 0 4px 20px rgba(249,115,22,0.3); }
+.bp:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(249,115,22,0.4); }
+.bd { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color:#ef4444; }
+.bd:hover { background: rgba(239,68,68,0.15); }
+.bg { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: var(--txt2); }
+.bg:hover { background: rgba(255,255,255,0.09); }
+.bs { background: #5865F2; color:#fff; }
+.bs:hover { background: #4752c4; }
+.bgreen { background: rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.2); color: var(--green); }
+.bgreen:hover { background: rgba(34,197,94,0.18); }
+.bfull { width: 100%; margin-top: 4px; }
+.bsm { padding: 6px 12px; font-size: 11px; border-radius: 9px; }
+
+/* ── MESSAGES ── */
+.msg { padding: 13px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; display: none; }
+.msg.show { display: block; }
+.msgok { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); color: #22c55e; }
+.msger { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #ef4444; }
+
+/* ── BADGES ── */
+.badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.bor { background: rgba(249,115,22,0.12); color: var(--or); border: 1px solid rgba(249,115,22,0.2); }
+.bgr { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+.bre { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.bbl { background: rgba(96,165,250,0.12); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+.bgold { background: rgba(245,158,11,0.12); color: var(--gold); border: 1px solid rgba(245,158,11,0.2); }
+
+/* ── STAT BOXES ── */
+.srow { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+.sb {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 22px;
+  text-align: center; position: relative; overflow: hidden;
+  transition: all .3s;
+}
+.sb:hover { border-color: var(--border2); transform: translateY(-2px); }
+.sb::after {
+  content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(249,115,22,0.4), transparent);
+}
+.sv { font-family: 'Bebas Neue', sans-serif; font-size: 44px; background: linear-gradient(135deg,#f97316,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height: 1; }
+.sl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+/* ── PROGRESS BARS ── */
+.bbg { height: 6px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.bfil { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#f97316,#fbbf24); transition: width .8s cubic-bezier(.4,0,.2,1); }
+
+/* ── AVOCAT CARDS ── */
+.acg { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 14px; }
+.ac { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 22px; transition: all .3s; }
+.ac:hover { border-color: var(--border2); transform: translateY(-2px); }
+.ac.ban { border-color: rgba(239,68,68,0.3); }
+.st { color: var(--gold); font-size: 13px; letter-spacing: 1px; }
+
+/* ── TABLES ── */
+.table-wrap { overflow-x: auto; border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; color: var(--muted); font-size: 9px; text-transform: uppercase; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--txt2); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(249,115,22,0.02); }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 4px;
+  background: rgba(0,0,0,0.45); padding: 5px;
+  border-radius: 16px; border: 1px solid rgba(255,255,255,0.04);
+  margin-bottom: 24px; flex-wrap: wrap;
+}
+.tab {
+  flex: 1; min-width: 70px; padding: 9px 8px;
+  border-radius: 12px; border: none; background: transparent;
+  color: var(--muted); font-size: 11px; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.tab:hover { color: var(--txt2); }
+.tab.on { background: linear-gradient(135deg,#f97316,#ea580c); color: #fff; box-shadow: 0 4px 14px rgba(249,115,22,0.3); }
+.pan { display: none; }
+.pan.on { display: block; }
+
+/* ── PRIORITY BADGES ── */
+.prio-urgent { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; animation: pulse-red 2s infinite; }
+.prio-haute { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25); color: var(--gold); padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.prio-normal { background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.2); color: var(--or); padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.prio-faible { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: var(--muted); padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+@keyframes pulse-red { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.3)} 50%{box-shadow:0 0 0 6px rgba(239,68,68,0)} }
+
+/* ── GRID ── */
+.twoc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.gdiv { height: 1px; background: linear-gradient(90deg,transparent,rgba(249,115,22,0.3),transparent); margin: 18px 0; }
+
+/* ── PIN LOGIN ── */
+.pinrow { display: flex; gap: 14px; justify-content: center; margin-bottom: 24px; }
+.pd { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 2px solid rgba(249,115,22,0.2); transition: all .2s; }
+.pd.on { background: var(--or); border-color: var(--or); box-shadow: 0 0 12px rgba(249,115,22,0.6); }
+.pd.er { background: var(--red); border-color: var(--red); }
+.np { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.nk {
+  padding: 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.03); color: #fff;
+  font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  cursor: pointer; text-align: center; user-select: none; transition: all .15s;
+}
+.nk:hover { background: rgba(249,115,22,0.1); border-color: rgba(249,115,22,0.3); }
+.nk:active { transform: scale(0.93); }
+.nk.empty { pointer-events: none; background: transparent; border: none; }
+
+/* ── NOTES ── */
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 12px; }
+.note-card { border-radius: 14px; padding: 18px; position: relative; border: 1px solid rgba(255,255,255,0.08); }
+.note-card .del-note { position: absolute; top: 10px; right: 10px; opacity: 0; transition: .2s; }
+.note-card:hover .del-note { opacity: 1; }
+
+/* ── MODAL ── */
+.modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.82); z-index: 200;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.modal.on { display: flex; }
+.modal-box {
+  background: #120700; border: 1px solid rgba(249,115,22,0.22);
+  border-radius: 24px; padding: 30px;
+  width: 90%; max-width: 460px;
+  animation: slideUp .25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-title { font-size: 17px; font-weight: 700; color: var(--or); margin-bottom: 22px; }
+
+/* ── QUICK ANNOUNCE ── */
+.qg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.qb {
+  padding: 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.07);
+  color: var(--txt); font-size: 12px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; text-align: left; line-height: 1.6; transition: all .2s;
+  background: rgba(255,255,255,0.03);
+}
+.qb:hover { transform: translateY(-2px); border-color: var(--border2); background: rgba(249,115,22,0.05); }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  background: #1a0d00; border: 1px solid var(--border2);
+  border-radius: 14px; padding: 14px 20px;
+  font-size: 13px; font-weight: 600; color: var(--txt);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  transform: translateY(80px); opacity: 0;
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+  max-width: 340px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── ACCUEIL ── */
+.hero {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 78vh; text-align: center;
+}
+.hero-icon { font-size: 90px; margin-bottom: 24px; filter: drop-shadow(0 0 40px rgba(249,115,22,0.5)); animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.hero-title { font-family: 'Bebas Neue', sans-serif; font-size: 72px; letter-spacing: 6px; background: linear-gradient(135deg,#f97316,#fbbf24 50%,#f97316); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height: 1; }
+.hero-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 5px; margin: 14px 0 44px; }
+.hero-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.hero-stat { display: flex; gap: 40px; margin-top: 52px; }
+.hs-item { text-align: center; }
+.hs-n { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--or); line-height: 1; }
+.hs-l { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 2px; margin-top: 4px; }
+
+/* ── AV PANEL ITEM ── */
+.av { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: rgba(255,255,255,0.02); border-radius: 13px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); transition: .2s; }
+.av:hover { border-color: var(--border); }
+.av.ban { border-color: rgba(239,68,68,0.2); }
+.aname { font-weight: 700; font-size: 14px; }
+.avbtns { display: flex; gap: 6px; }
+
+/* ── SEARCH ── */
+.search-bar { display: flex; gap: 10px; margin-bottom: 22px; }
+.search-bar input { flex: 1; }
+
+/* ── OBJECTIFS ── */
+.orow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(255,255,255,0.02); border-radius: 11px; margin-bottom: 8px; }
+.oname { flex: 1; font-size: 13px; font-weight: 700; }
+
+/* ── LOADER ── */
+.loader { display: flex; align-items: center; justify-content: center; padding: 60px; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; gap: 10px; }
+.spin { width: 20px; height: 20px; border: 2px solid rgba(249,115,22,0.2); border-top-color: var(--or); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.empty-icon { font-size: 40px; margin-bottom: 14px; opacity: 0.4; }
+
+/* ── COLOR PICKER ── */
+.cpicker { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.cp { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: .2s; }
+.cp.on, .cp:hover { border-color: #fff; transform: scale(1.15); }
+
+@media(max-width:900px){
+  .srow{grid-template-columns:1fr 1fr;}
+  .twoc{grid-template-columns:1fr;}
+  .acg{grid-template-columns:1fr;}
+  .qg{grid-template-columns:1fr;}
+  .hero-title{font-size:52px;}
+  .hero-stat{gap:24px;}
+}
+@media(max-width:600px){
+  .srow{grid-template-columns:1fr 1fr;}
+  .hero-stat{flex-wrap:wrap;gap:20px;}
+  .nl .na span{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="ni">
+    <div class="logo" onclick="goPage('accueil')">
+      <div class="logo-icon">⚖️</div>
+      <div>
+        <div class="logo-text">DOJ TRACKER</div>
+        <div class="logo-sub">V2 — DÉPARTEMENT DE JUSTICE</div>
+      </div>
+    </div>
+    <div class="nl">
+      <button class="na on" data-page="accueil" onclick="goPage('accueil')">🏠 <span>Accueil</span></button>
+      <button class="na" data-page="dashboard" onclick="goPage('dashboard')">📊 <span>Dashboard</span></button>
+      <button class="na" data-page="form" onclick="goPage('form')">📱 <span>Intervention</span></button>
+      <button class="na" data-page="recherche" onclick="goPage('recherche')">🔍 <span>Recherche</span></button>
+      <button class="na" data-page="admin" onclick="goPage('admin')">🔐 <span>Admin</span></button>
+      <div class="status-dot" title="Serveur en ligne" style="margin-left:8px;"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE ACCUEIL -->
+<!-- ════════════════════════════════════ -->
+<div class="page on" id="page-accueil">
+  <div class="main"><div class="box">
+    <div class="hero">
+      <div class="hero-icon">⚖️</div>
+      <h1 class="hero-title">DOJ TRACKER</h1>
+      <p class="hero-sub">DÉPARTEMENT DE JUSTICE — V2.0</p>
+      <div class="hero-btns">
+        <button class="btn bp" style="padding:15px 34px;font-size:15px;" onclick="goPage('dashboard')">📊 Dashboard</button>
+        <button class="btn bg" style="padding:15px 34px;font-size:15px;" onclick="goPage('form')">📱 Nouvelle intervention</button>
+      </div>
+      <div class="hero-stat" id="heroStats">
+        <div class="hs-item"><div class="hs-n" id="hs-total">—</div><div class="hs-l">Total</div></div>
+        <div class="hs-item"><div class="hs-n" id="hs-today">—</div><div class="hs-l">Aujourd'hui</div></div>
+        <div class="hs-item"><div class="hs-n" id="hs-week">—</div><div class="hs-l">Cette semaine</div></div>
+        <div class="hs-item"><div class="hs-n" id="hs-avocats">—</div><div class="hs-l">Avocats</div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE DASHBOARD -->
+<!-- ════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="main"><div class="box">
+    <div class="ph">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><div class="pt">🏆 Dashboard</div><div class="ps">// statistiques temps réel</div></div>
+        <button class="btn bg bsm" onclick="loadDashboard()" style="margin-top:6px;">↻ Actualiser</button>
+      </div>
+    </div>
+
+    <div class="srow">
+      <div class="sb"><div class="sv" id="d-total">—</div><div class="sl">Total</div></div>
+      <div class="sb"><div class="sv" id="d-today">—</div><div class="sl">Aujourd'hui</div></div>
+      <div class="sb"><div class="sv" id="d-week">—</div><div class="sl">Semaine</div></div>
+      <div class="sb"><div class="sv" id="d-avocats">—</div><div class="sl">Avocats actifs</div></div>
+    </div>
+
+    <!-- Objectif global -->
+    <div class="card" id="d-objectif-card">
+      <div class="ct">🎯 Objectif équipe — semaine</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="d-obj-label" style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;">— / —</span>
+        <span id="d-obj-badge" class="badge bor">⏳ 0%</span>
+      </div>
+      <div class="bbg" style="height:10px;"><div class="bfil" id="d-obj-bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Classement -->
+    <div class="ct" style="margin-bottom:14px;">🏆 Classement des avocats</div>
+    <div class="acg" id="d-cards">
+      <div class="loader"><div class="spin"></div> Chargement...</div>
+    </div>
+
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE FORMULAIRE -->
+<!-- ════════════════════════════════════ -->
+<div class="page" id="page-form">
+  <div class="main"><div class="box">
+    <div class="ph"><div class="pt">📱 Nouvelle Intervention</div><div class="ps">// enregistrer une prestation avocat</div></div>
+    <div style="max-width:580px;">
+      <div id="form-msg" class="msg"></div>
+      <div class="card">
+        <div class="ct">📋 Détails de l'intervention</div>
+        <div class="fi"><label>👨‍⚖️ Avocat</label><select id="f-avocat"><option value="">Chargement...</option></select></div>
+        <div class="fi"><label>⚡ Priorité</label>
+          <select id="f-priorite">
+            <option value="normal">🟠 Normal</option>
+            <option value="haute">🟡 Haute</option>
+            <option value="urgent">🔴 Urgent</option>
+            <option value="faible">⚪ Faible</option>
+          </select>
+        </div>
+        <div class="fi"><label>🔗 Lien Discord</label><input id="f-lien" type="url" placeholder="https://discord.com/channels/..."></div>
+        <div class="fi"><label>👤 Client</label><input id="f-client" placeholder="Prénom Nom"></div>
+        <div class="fi"><label>📝 Note (optionnel)</label><textarea id="f-note" placeholder="Observations, détails..."></textarea></div>
+        <div class="gdiv"></div>
+        <button class="btn bp bfull" style="padding:15px;" onclick="submitIntervention()" id="f-submit">✅ Valider l'intervention</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE RECHERCHE -->
+<!-- ════════════════════════════════════ -->
+<div class="page" id="page-recherche">
+  <div class="main"><div class="box">
+    <div class="ph"><div class="pt">🔍 Recherche</div><div class="ps">// par avocat, client ou note</div></div>
+    <div class="search-bar">
+      <input id="s-input" placeholder="Nom client, avocat, note..." oninput="debounceSearch()">
+      <button class="btn bp" onclick="doSearch()">🔍 Chercher</button>
+    </div>
+    <div id="s-results">
+      <div class="empty"><div class="empty-icon">🔍</div>// tape un nom pour lancer la recherche</div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE ADMIN LOGIN -->
+<!-- ════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="main"><div class="box">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:76vh;">
+      <div style="width:100%;max-width:380px;">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="width:88px;height:88px;background:linear-gradient(135deg,#f97316,#ea580c);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:40px;box-shadow:0 8px 40px rgba(249,115,22,0.4);">🔐</div>
+          <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;background:linear-gradient(135deg,#f97316,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">PANEL ADMIN</h2>
+          <p style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:4px;margin-top:6px;">DOJ TRACKER V2</p>
+        </div>
+        <div id="admin-msg" class="msg"></div>
+        <div class="card">
+          <div class="ct">🔑 Code d'accès à 4 chiffres</div>
+          <div class="pinrow" id="pin-row">
+            <div class="pd" id="d0"></div><div class="pd" id="d1"></div>
+            <div class="pd" id="d2"></div><div class="pd" id="d3"></div>
+          </div>
+          <div class="np">
+            <div class="nk" onclick="pinPress('1')">1</div><div class="nk" onclick="pinPress('2')">2</div><div class="nk" onclick="pinPress('3')">3</div>
+            <div class="nk" onclick="pinPress('4')">4</div><div class="nk" onclick="pinPress('5')">5</div><div class="nk" onclick="pinPress('6')">6</div>
+            <div class="nk" onclick="pinPress('7')">7</div><div class="nk" onclick="pinPress('8')">8</div><div class="nk" onclick="pinPress('9')">9</div>
+            <div class="nk empty"></div><div class="nk" onclick="pinPress('0')">0</div><div class="nk" onclick="pinPress('del')">⌫</div>
+          </div>
+          <button class="btn bp bfull" id="pin-btn" style="padding:14px;" disabled onclick="doLogin()">🔓 Déverrouiller</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- PAGE PANEL ADMIN -->
+<!-- ════════════════════════════════════ -->
+<div class="page" id="page-panel">
+  <div class="main"><div class="box">
+    <div class="ph">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div><div class="pt">🔐 Panel Admin</div><div class="ps">// accès restreint — DOJ V2</div></div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <span class="badge bor">⚖️ V2.0</span>
+          <button class="btn bg bsm" onclick="loadPanel()">↻ Refresh</button>
+          <button class="btn bd bsm" onclick="doLogout()">🚪 Déconnexion</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-msg" class="msg" style="margin-bottom:16px;"></div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="swTab(this,'int')">📋 Interventions</button>
+      <button class="tab" onclick="swTab(this,'av')">👤 Avocats</button>
+      <button class="tab" onclick="swTab(this,'obj')">🎯 Objectifs</button>
+      <button class="tab" onclick="swTab(this,'disc')">📢 Discord</button>
+      <button class="tab" onclick="swTab(this,'notes')">📌 Notes</button>
+      <button class="tab" onclick="swTab(this,'stats')">📊 Stats</button>
+      <button class="tab" onclick="swTab(this,'logs')">🔒 Logs</button>
+    </div>
+
+    <!-- INTERVENTIONS -->
+    <div class="pan on" id="pan-int">
+      <div class="card">
+        <div class="ct">📋 Gestion des interventions</div>
+        <div class="search-bar" style="margin-bottom:14px;">
+          <input id="p-search" placeholder="Filtrer par avocat, client..." oninput="filterIntPanel()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Date</th><th>Avocat</th><th>Client</th><th>Priorité</th><th>Note</th><th>Actions</th></tr>
+            <tbody id="int-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVOCATS -->
+    <div class="pan" id="pan-av">
+      <div class="card">
+        <div class="ct">👤 Registre des avocats</div>
+        <div id="av-list"></div>
+        <div class="gdiv"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="new-av" placeholder="Nom du nouvel avocat..." style="flex:1;">
+          <select id="new-av-grade" style="width:180px;">
+            <option>Avocat</option>
+            <option>Avocat Senior</option>
+            <option>Procureur</option>
+            <option>Juge</option>
+            <option>Stagiaire</option>
+          </select>
+          <button class="btn bp" onclick="addAvocat()">➕ Ajouter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJECTIFS -->
+    <div class="pan" id="pan-obj">
+      <div class="card">
+        <div class="ct">🎯 Objectifs hebdomadaires</div>
+        <div class="orow" style="background:rgba(249,115,22,0.05);border:1px solid rgba(249,115,22,0.15);border-radius:13px;margin-bottom:18px;">
+          <span class="oname" style="color:var(--or);font-weight:800;">🏆 Objectif total équipe</span>
+          <input type="number" id="obj-global" value="20" min="0" style="width:90px;flex:none;text-align:center;padding:9px 12px;">
+        </div>
+        <div class="ct">👨‍⚖️ Objectifs individuels</div>
+        <div id="obj-list"></div>
+        <div class="gdiv"></div>
+        <button class="btn bp bfull" style="padding:14px;" onclick="saveObjectifs()">💾 Sauvegarder</button>
+      </div>
+    </div>
+
+    <!-- DISCORD -->
+    <div class="pan" id="pan-disc">
+      <div class="card">
+        <div class="ct">⚡ Annonces rapides</div>
+        <div class="qg">
+          <button class="qb" onclick="sendAnnonce('top')">🎉 Féliciter le top avocat de la semaine</button>
+          <button class="qb" onclick="sendAnnonce('staff')">🚨 Annonce staff urgente (@everyone)</button>
+          <button class="qb" onclick="sendAnnonce('recap')">📅 Récap hebdomadaire complet</button>
+          <button class="qb" onclick="sendAnnonce('ouvert')">✅ DOJ ouvert — notification</button>
+          <button class="qb" onclick="sendAnnonce('ferme')">🔴 DOJ fermé — notification</button>
+        </div>
+        <div class="gdiv"></div>
+        <div class="ct">📝 Message personnalisé</div>
+        <div class="fi"><label>Titre</label><input id="disc-titre" placeholder="Titre du message..."></div>
+        <div class="fi"><label>Contenu</label><textarea id="disc-msg" placeholder="Corps du message..." style="min-height:110px;"></textarea></div>
+        <div class="fi">
+          <label>🎨 Couleur</label>
+          <div class="cpicker">
+            <div class="cp on" style="background:#f97316" data-color="0xF97316" onclick="selColor(this)"></div>
+            <div class="cp" style="background:#7c3aed" data-color="0x7C3AED" onclick="selColor(this)"></div>
+            <div class="cp" style="background:#3b82f6" data-color="0x3B82F6" onclick="selColor(this)"></div>
+            <div class="cp" style="background:#22c55e" data-color="0x22C55E" onclick="selColor(this)"></div>
+            <div class="cp" style="background:#ef4444" data-color="0xEF4444" onclick="selColor(this)"></div>
+            <div class="cp" style="background:#f59e0b" data-color="0xF59E0B" onclick="selColor(this)"></div>
+          </div>
+        </div>
+        <button class="btn bs bfull" style="padding:14px;" onclick="sendDiscord()">📨 Envoyer sur Discord</button>
+      </div>
+    </div>
+
+    <!-- NOTES INTERNES -->
+    <div class="pan" id="pan-notes">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="ct">📌 Nouvelle note interne</div>
+        <div class="twoc">
+          <div class="fi"><label>Titre</label><input id="note-titre" placeholder="Titre de la note..."></div>
+          <div class="fi"><label>Couleur</label>
+            <div class="cpicker" style="margin-top:4px;">
+              <div class="cp on" style="background:#f97316" data-color="#f97316" onclick="selNoteColor(this)"></div>
+              <div class="cp" style="background:#22c55e" data-color="#22c55e" onclick="selNoteColor(this)"></div>
+              <div class="cp" style="background:#3b82f6" data-color="#3b82f6" onclick="selNoteColor(this)"></div>
+              <div class="cp" style="background:#f59e0b" data-color="#f59e0b" onclick="selNoteColor(this)"></div>
+              <div class="cp" style="background:#ef4444" data-color="#ef4444" onclick="selNoteColor(this)"></div>
+              <div class="cp" style="background:#8b5cf6" data-color="#8b5cf6" onclick="selNoteColor(this)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fi"><label>Contenu</label><textarea id="note-contenu" placeholder="Contenu de la note..." style="min-height:80px;"></textarea></div>
+        <button class="btn bp" onclick="addNote()">📌 Épingler</button>
+      </div>
+      <div class="notes-grid" id="notes-grid">
+        <div class="loader"><div class="spin"></div> Chargement...</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="pan" id="pan-stats">
+      <div class="twoc">
+        <div>
+          <div class="card" style="text-align:center;">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:64px;color:var(--or);line-height:1;" id="st-total">—</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:8px;font-family:'JetBrains Mono',monospace;">interventions au total</div>
+          </div>
+          <div class="card">
+            <div class="ct">📊 Classement détaillé</div>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>Avocat</th><th>Total</th><th>Semaine</th><th>Mois</th><th>Part</th></tr>
+              <tbody id="st-tbody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="ct">⚠️ Zone dangereuse</div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.7;">Remet les compteurs à zéro. Les interventions ne sont <strong style="color:var(--txt2);">pas supprimées</strong>.</p>
+            <button class="btn bd bfull" style="padding:14px;" onclick="if(confirm('Réinitialiser les stats ?')) resetStats()">🔄 Réinitialiser les statistiques</button>
+          </div>
+          <div class="card">
+            <div class="ct">📈 Top performers</div>
+            <div id="st-top"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="pan" id="pan-logs">
+      <div class="card">
+        <div class="ct">🔒 Journal d'administration</div>
+        <div class="table-wrap"><table>
+          <tr><th>Date & Heure</th><th>Statut</th><th>Action</th></tr>
+          <tbody id="logs-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div></div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- MODALS -->
+<!-- ════════════════════════════════════ -->
+
+<!-- Modal Ban -->
+<div class="modal" id="modal-ban">
+  <div class="modal-box">
+    <div class="modal-title">🚫 Suspendre un avocat</div>
+    <div class="fi"><label>Avocat</label><input id="ban-av" readonly></div>
+    <div class="fi"><label>Durée</label>
+      <select id="ban-duree">
+        <option value="10">10 minutes</option>
+        <option value="60">1 heure</option>
+        <option value="1440">24 heures</option>
+        <option value="10080">7 jours</option>
+      </select>
+    </div>
+    <div class="fi"><label>Raison</label><input id="ban-raison" placeholder="Motif de la suspension..."></div>
+    <div style="display:flex;gap:10px;margin-top:22px;">
+      <button class="btn bg" style="flex:1;" onclick="closeModal('modal-ban')">Annuler</button>
+      <button class="btn bd" style="flex:1;" onclick="doBan()">🚫 Suspendre</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Modifier Intervention -->
+<div class="modal" id="modal-mod">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Modifier l'intervention</div>
+    <input type="hidden" id="mod-id">
+    <div class="fi"><label>Avocat</label><select id="mod-av"></select></div>
+    <div class="fi"><label>Priorité</label>
+      <select id="mod-prio">
+        <option value="normal">🟠 Normal</option>
+        <option value="haute">🟡 Haute</option>
+        <option value="urgent">🔴 Urgent</option>
+        <option value="faible">⚪ Faible</option>
+      </select>
+    </div>
+    <div class="fi"><label>Lien Discord</label><input id="mod-li"></div>
+    <div class="fi"><label>Client</label><input id="mod-cl"></div>
+    <div class="fi"><label>Note</label><input id="mod-no"></div>
+    <div style="display:flex;gap:10px;margin-top:22px;">
+      <button class="btn bg" style="flex:1;" onclick="closeModal('modal-mod')">Annuler</button>
+      <button class="btn bp" style="flex:1;" onclick="saveModif()">✅ Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let currentPage = 'accueil';
+let isAdmin = false;
+let allInterventions = [];
+let allAvocats = [];
+let discordColor = '0xF97316';
+let noteColor = '#f97316';
+let pinCode = '';
+let searchTimer = null;
+
+// ════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.na').forEach(n => n.classList.remove('on'));
+  
+  let target = name;
+  if (name === 'panel') {
+    if (!isAdmin) { target = 'admin'; name = 'admin'; }
+  }
+  if (name === 'admin' && isAdmin) { target = 'panel'; name = 'panel'; }
+
+  const page = document.getElementById('page-' + target);
+  if (page) page.classList.add('on');
+
+  document.querySelectorAll('.na').forEach(n => {
+    if (n.dataset.page === name || n.dataset.page === target) n.classList.add('on');
+  });
+
+  currentPage = target;
+
+  if (target === 'dashboard') loadDashboard();
+  if (target === 'form') loadAvocatsForm();
+  if (target === 'accueil') loadHeroStats();
+  if (target === 'panel') loadPanel();
+}
+
+// ════════════════════════════════════
+// API HELPERS
+// ════════════════════════════════════
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch('/api' + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+  return data;
+}
+
+// ════════════════════════════════════
+// TOAST
+// ════════════════════════════════════
+function toast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = type === 'ok' ? 'rgba(34,197,94,0.4)' : type === 'er' ? 'rgba(239,68,68,0.4)' : 'rgba(249,115,22,0.4)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function showMsg(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'msg show ' + (type === 'ok' ? 'msgok' : 'msger');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ════════════════════════════════════
+// HERO STATS
+// ════════════════════════════════════
+async function loadHeroStats() {
+  try {
+    const [stats, avocats] = await Promise.all([
+      api('GET', '/stats'),
+      api('GET', '/avocats')
+    ]);
+    document.getElementById('hs-total').textContent = stats.totalAll;
+    document.getElementById('hs-today').textContent = stats.todayAll;
+    document.getElementById('hs-week').textContent = stats.weekAll;
+    document.getElementById('hs-avocats').textContent = avocats.length;
+  } catch(e) {}
+}
+
+// ════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════
+async function loadDashboard() {
+  try {
+    const [stats, avocats, objectifs, bans] = await Promise.all([
+      api('GET', '/stats'),
+      api('GET', '/avocats'),
+      api('GET', '/objectifs'),
+      api('GET', '/bans')
+    ]);
+
+    document.getElementById('d-total').textContent = stats.totalAll;
+    document.getElementById('d-today').textContent = stats.todayAll;
+    document.getElementById('d-week').textContent = stats.weekAll;
+    document.getElementById('d-avocats').textContent = avocats.length;
+
+    // Objectif global
+    const objG = objectifs['__global__'] || 20;
+    const pct = Math.min(100, Math.round((stats.weekAll / objG) * 100));
+    document.getElementById('d-obj-label').innerHTML = `<span style="color:var(--or)">${stats.weekAll}</span> <span style="color:var(--muted);">/ ${objG}</span>`;
+    document.getElementById('d-obj-badge').innerHTML = stats.weekAll >= objG ? '<span class="badge bgr">✅ Objectif atteint !</span>' : `<span class="badge bor">⏳ ${pct}%</span>`;
+    document.getElementById('d-obj-bar').style.width = pct + '%';
+    document.getElementById('d-obj-bar').style.background = stats.weekAll >= objG ? 'linear-gradient(90deg,#22c55e,#16a34a)' : 'linear-gradient(90deg,#f97316,#fbbf24)';
+
+    // Cards avocats
+    const sorted = Object.entries(stats.perAvocat).sort((a, b) => b[1].total - a[1].total);
+    const medals = ['🥇', '🥈', '🥉'];
+    const rankBg = ['linear-gradient(135deg,#f59e0b,#d97706)', 'linear-gradient(135deg,#94a3b8,#64748b)', 'linear-gradient(135deg,#cd7c2f,#a0522d)'];
+    const banMap = {};
+    bans.forEach(b => banMap[b.avocat] = b);
+    const activeBans = {};
+    bans.forEach(b => activeBans[b.avocat] = b);
+
+    let html = '';
+    sorted.forEach(([av, s], i) => {
+      const medal = medals[i] || '🏅';
+      const bg = rankBg[i] || 'rgba(249,115,22,0.15)';
+      const pctTotal = stats.totalAll > 0 ? Math.round((s.total / stats.totalAll) * 100) : 0;
+      const objI = objectifs[av];
+      const objPct = objI ? Math.min(100, Math.round((s.week / objI) * 100)) : null;
+      const note = calcNote(s);
+      const banned = activeBans[av];
+      const avData = avocats.find(a => a.nom === av) || {};
+
+      html += `<div class="ac${banned ? ' ban' : ''}">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+          <div style="width:48px;height:48px;border-radius:14px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:24px;">${medal}</div>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:700;">${esc(av)}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">${avData.grade || 'Avocat'} · ${s.total} intervention${s.total > 1 ? 's' : ''}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="st">${stars(note)}</div>
+            <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;">${note}/5</div>
+          </div>
+        </div>
+        ${banned ? `<div style="margin-bottom:10px;"><span class="badge bre">🚫 Suspendu jusqu'au ${new Date(banned.fin).toLocaleString('fr-FR')}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:4px;"><span>Part du total</span><span>${pctTotal}%</span></div>
+        <div class="bbg"><div class="bfil" style="width:${pctTotal}%"></div></div>
+        ${objI ? `<div class="gdiv" style="margin:12px 0;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11px;color:var(--muted);">🎯 Semaine</span>
+          <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:${s.week >= objI ? '#22c55e' : 'var(--or)'};">${s.week}/${objI} ${s.week >= objI ? '✅' : '⏳'}</span>
+        </div>
+        <div class="bbg"><div class="bfil" style="width:${objPct}%;background:${s.week >= objI ? 'linear-gradient(90deg,#22c55e,#16a34a)' : 'linear-gradient(90deg,#f97316,#fbbf24)'}"></div></div>` : ''}
+      </div>`;
+    });
+
+    document.getElementById('d-cards').innerHTML = html || '<div class="empty"><div class="empty-icon">📊</div>// aucune donnée</div>';
+  } catch(e) {
+    toast('❌ Erreur chargement dashboard', 'er');
+  }
+}
+
+function calcNote(s) {
+  if (!s || s.total === 0) return 0;
+  const weekScore = Math.min(2, (s.week / 5) * 2);
+  const monthScore = Math.min(1, s.month / 15);
+  return Math.min(5, Math.round((weekScore + monthScore + 2) * 10) / 10);
+}
+
+function stars(n) {
+  let s = '', p = Math.floor(n);
+  for (let i = 0; i < p; i++) s += '★';
+  if (n - p >= 0.3) s += '½';
+  for (let i = 0; i < 5 - Math.ceil(n); i++) s += '☆';
+  return s;
+}
+
+// ════════════════════════════════════
+// FORMULAIRE INTERVENTION
+// ════════════════════════════════════
+async function loadAvocatsForm() {
+  try {
+    allAvocats = await api('GET', '/avocats');
+    const sel = document.getElementById('f-avocat');
+    sel.innerHTML = allAvocats.length
+      ? allAvocats.map(a => `<option value="${esc(a.nom)}">${esc(a.nom)} — ${esc(a.grade || 'Avocat')}</option>`).join('')
+      : '<option value="">Aucun avocat enregistré</option>';
+  } catch(e) {}
+}
+
+async function submitIntervention() {
+  const btn = document.getElementById('f-submit');
+  const avocat = document.getElementById('f-avocat').value;
+  const lien = document.getElementById('f-lien').value;
+  const client = document.getElementById('f-client').value;
+  const note = document.getElementById('f-note').value;
+  const priorite = document.getElementById('f-priorite').value;
+
+  if (!avocat || !lien || !client) { showMsg('form-msg', '❌ Remplis tous les champs obligatoires', 'er'); return; }
+
+  btn.disabled = true; btn.textContent = '⏳ Envoi...';
+  try {
+    await api('POST', '/interventions', { avocat, lien, client, note, priorite });
+    showMsg('form-msg', '✅ Intervention enregistrée !', 'ok');
+    toast('✅ Intervention enregistrée avec succès !');
+    document.getElementById('f-lien').value = '';
+    document.getElementById('f-client').value = '';
+    document.getElementById('f-note').value = '';
+    document.getElementById('f-priorite').value = 'normal';
+  } catch(e) {
+    showMsg('form-msg', e.message, 'er');
+  }
+  btn.disabled = false; btn.textContent = '✅ Valider l\'intervention';
+}
+
+// ════════════════════════════════════
+// RECHERCHE
+// ════════════════════════════════════
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(doSearch, 400);
+}
+
+async function doSearch() {
+  const q = document.getElementById('s-input').value.trim();
+  if (!q) {
+    document.getElementById('s-results').innerHTML = '<div class="empty"><div class="empty-icon">🔍</div>// tape un nom pour lancer la recherche</div>';
+    return;
+  }
+  document.getElementById('s-results').innerHTML = '<div class="loader"><div class="spin"></div> Recherche...</div>';
+  try {
+    const data = await api('GET', `/interventions/search?q=${encodeURIComponent(q)}`);
+    if (!data.length) {
+      document.getElementById('s-results').innerHTML = `<div class="empty"><div class="empty-icon">🔍</div>// aucun résultat pour "${esc(q)}"</div>`;
+      return;
+    }
+    let html = `<div style="margin-bottom:12px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">// ${data.length} résultat(s)</div>`;
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">';
+    data.forEach(r => {
+      const prio = r.priorite || 'normal';
+      html += `<div class="card" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div style="font-weight:700;color:var(--or);">${esc(r.avocat)}</div>
+          <span class="prio-${prio}">${prio.toUpperCase()}</span>
+        </div>
+        <div style="margin-bottom:4px;font-size:13px;">👤 ${esc(r.client)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-family:'JetBrains Mono',monospace;">📅 ${new Date(r.created_at).toLocaleString('fr-FR')}</div>
+        ${r.note ? `<div style="font-size:11px;color:var(--txt2);margin-bottom:10px;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;">📝 ${esc(r.note)}</div>` : ''}
+        <a href="${r.lien}" target="_blank" style="color:var(--blue);font-size:12px;text-decoration:none;">🔗 Voir sur Discord →</a>
+      </div>`;
+    });
+    html += '</div>';
+    document.getElementById('s-results').innerHTML = html;
+  } catch(e) {
+    document.getElementById('s-results').innerHTML = `<div class="empty"><div class="empty-icon">❌</div>${e.message}</div>`;
+  }
+}
+
+// ════════════════════════════════════
+// AUTH
+// ════════════════════════════════════
+function pinPress(k) {
+  if (k === 'del') pinCode = pinCode.slice(0, -1);
+  else if (pinCode.length < 4) pinCode += k;
+  for (let i = 0; i < 4; i++) document.getElementById('d' + i).className = 'pd' + (i < pinCode.length ? ' on' : '');
+  document.getElementById('pin-btn').disabled = pinCode.length < 4;
+}
+
+async function doLogin() {
+  try {
+    await api('POST', '/auth/login', { code: pinCode });
+    isAdmin = true;
+    goPage('panel');
+    toast('✅ Connecté en admin');
+  } catch(e) {
+    showMsg('admin-msg', '❌ Code incorrect', 'er');
+    for (let i = 0; i < 4; i++) document.getElementById('d' + i).className = 'pd er';
+    setTimeout(() => { for (let i = 0; i < 4; i++) document.getElementById('d' + i).className = 'pd'; }, 600);
+    pinCode = '';
+    document.getElementById('pin-btn').disabled = true;
+  }
+}
+
+async function doLogout() {
+  await api('POST', '/auth/logout');
+  isAdmin = false;
+  goPage('accueil');
+  toast('👋 Déconnecté');
+}
+
+// ════════════════════════════════════
+// PANEL ADMIN — LOAD
+// ════════════════════════════════════
+async function loadPanel() {
+  if (!isAdmin) return;
+  try {
+    const [interventions, avocats, objectifs, bans, stats] = await Promise.all([
+      api('GET', '/interventions'),
+      api('GET', '/avocats'),
+      api('GET', '/objectifs'),
+      api('GET', '/bans'),
+      api('GET', '/stats')
+    ]);
+    allInterventions = interventions;
+    allAvocats = avocats;
+    renderIntTable(interventions, avocats);
+    renderAvocats(avocats, bans, stats);
+    renderObjectifs(avocats, objectifs);
+    renderStats(stats, avocats);
+    loadLogs();
+    loadNotes();
+    const modSel = document.getElementById('mod-av');
+    if (modSel) modSel.innerHTML = avocats.map(a => `<option value="${esc(a.nom)}">${esc(a.nom)}</option>`).join('');
+    if (objectifs['__global__']) document.getElementById('obj-global').value = objectifs['__global__'];
+  } catch(e) {
+    toast('❌ Erreur chargement panel', 'er');
+  }
+}
+
+function renderIntTable(data, avocats) {
+  const medals = ['🥇', '🥈', '🥉'];
+  let html = '';
+  data.forEach(r => {
+    const prio = r.priorite || 'normal';
+    const date = new Date(r.created_at).toLocaleString('fr-FR');
+    html += `<tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;white-space:nowrap;">${date}</td>
+      <td><strong style="color:var(--txt);">${esc(r.avocat)}</strong></td>
+      <td>${esc(r.client)}</td>
+      <td><span class="prio-${prio}">${prio.toUpperCase()}</span></td>
+      <td style="color:var(--muted);font-size:11px;">${r.note ? esc(r.note.substring(0, 40)) + (r.note.length > 40 ? '…' : '') : '—'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn bg bsm" onclick="openModif('${r.id}','${esc(r.avocat)}','${esc(r.lien)}','${esc(r.client)}','${esc(r.note||'')}','${prio}')" style="margin-right:4px;">✏️</button>
+        <button class="btn bd bsm" onclick="if(confirm('Supprimer ?')) deleteInt('${r.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('int-tbody').innerHTML = html || '<tr><td colspan="6" class="empty">// aucune intervention</td></tr>';
+}
+
+function filterIntPanel() {
+  const q = document.getElementById('p-search').value.toLowerCase();
+  const filtered = q ? allInterventions.filter(r =>
+    (r.avocat||'').toLowerCase().includes(q) ||
+    (r.client||'').toLowerCase().includes(q) ||
+    (r.note||'').toLowerCase().includes(q)
+  ) : allInterventions;
+  renderIntTable(filtered, allAvocats);
+}
+
+function renderAvocats(avocats, bans, stats) {
+  const banMap = {};
+  bans.forEach(b => banMap[b.avocat] = b);
+  let html = '';
+  avocats.forEach((a, i) => {
+    const banned = banMap[a.nom];
+    const s = stats.perAvocat[a.nom] || { total: 0, week: 0 };
+    const note = calcNote(s);
+    html += `<div class="av${banned ? ' ban' : ''}">
+      <div>
+        <div class="aname">${esc(a.nom)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(a.grade || 'Avocat')} · ${s.total} intervention${s.total > 1 ? 's' : ''}</div>
+        <div class="st" style="font-size:11px;margin-top:2px;">${stars(note)} <span style="color:var(--muted);">${note}/5</span></div>
+        ${banned ? `<div style="color:var(--red);font-size:10px;margin-top:3px;font-family:'JetBrains Mono',monospace;">🚫 jusqu'au ${new Date(banned.fin).toLocaleString('fr-FR')}</div>` : ''}
+      </div>
+      <div class="avbtns">
+        ${banned
+          ? `<button class="btn bgreen bsm" onclick="deban('${esc(a.nom)}')">✅ Débloquer</button>`
+          : `<button class="btn bd bsm" onclick="openBan('${esc(a.nom)}')">🚫 Bannir</button>`
+        }
+        <button class="btn bg bsm" onclick="if(confirm('Supprimer ${esc(a.nom)} ?')) deleteAvocat('${a.id}')">✕</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('av-list').innerHTML = html || '<div class="empty">// aucun avocat</div>';
+}
+
+function renderObjectifs(avocats, objectifs) {
+  let html = '';
+  avocats.forEach(a => {
+    html += `<div class="orow">
+      <span class="oname">${esc(a.nom)}</span>
+      <input type="number" id="obj-${esc(a.nom).replace(/[^a-z0-9]/gi,'_')}" value="${objectifs[a.nom] || ''}" placeholder="—" min="0" style="width:90px;flex:none;text-align:center;padding:9px 12px;">
+    </div>`;
+  });
+  document.getElementById('obj-list').innerHTML = html || '<div class="empty">// aucun avocat</div>';
+  if (objectifs['__global__']) document.getElementById('obj-global').value = objectifs['__global__'];
+}
+
+function renderStats(stats, avocats) {
+  document.getElementById('st-total').textContent = stats.totalAll;
+  const sorted = Object.entries(stats.perAvocat).sort((a, b) => b[1].total - a[1].total);
+  const medals = ['🥇', '🥈', '🥉'];
+  let html = '';
+  sorted.forEach(([av, s], i) => {
+    const pct = stats.totalAll > 0 ? Math.round((s.total / stats.totalAll) * 100) : 0;
+    const note = calcNote(s);
+    html += `<tr>
+      <td style="font-size:20px;">${medals[i] || '🏅'}</td>
+      <td><strong style="color:var(--txt);">${esc(av)}</strong></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--or);">${s.total}</td>
+      <td style="font-family:'JetBrains Mono',monospace;">${s.week}</td>
+      <td style="font-family:'JetBrains Mono',monospace;">${s.month}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:60px;height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f97316,#fbbf24);border-radius:99px;"></div>
+        </div>
+        <span style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;">${pct}%</span>
+      </div></td>
+    </tr>`;
+  });
+  document.getElementById('st-tbody').innerHTML = html || '<tr><td colspan="6" class="empty">// aucune donnée</td></tr>';
+
+  // Top 3
+  let topHtml = '';
+  sorted.slice(0, 3).forEach(([av, s], i) => {
+    topHtml += `<div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.02);border-radius:11px;margin-bottom:8px;">
+      <span style="font-size:22px;">${medals[i]}</span>
+      <div style="flex:1;"><div style="font-weight:700;">${esc(av)}</div><div style="font-size:11px;color:var(--muted);">${s.total} interventions</div></div>
+      <span class="badge bor">${s.week} cette sem.</span>
+    </div>`;
+  });
+  document.getElementById('st-top').innerHTML = topHtml || '<div class="empty">// aucune donnée</div>';
+}
+
+async function loadLogs() {
+  try {
+    const { data } = await fetch('/api/stats').then(() => ({}));
+    const res = await fetch('/api/logs-internal').catch(() => null);
+    // Simplified: fetch logs via supabase public endpoint
+    document.getElementById('logs-tbody').innerHTML = '<tr><td colspan="3" class="empty">// logs disponibles via Supabase dashboard</td></tr>';
+  } catch(e) {}
+}
+
+// ════════════════════════════════════
+// NOTES
+// ════════════════════════════════════
+async function loadNotes() {
+  try {
+    const notes = await api('GET', '/notes');
+    let html = '';
+    notes.forEach(n => {
+      html += `<div class="note-card" style="background:${n.couleur}18;border-color:${n.couleur}30;">
+        <button class="btn bd bsm del-note" onclick="deleteNote('${n.id}')" style="position:absolute;top:10px;right:10px;">✕</button>
+        <div style="font-weight:700;color:${n.couleur};margin-bottom:8px;padding-right:30px;">${esc(n.titre)}</div>
+        <div style="font-size:12px;color:var(--txt2);line-height:1.6;">${esc(n.contenu)}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:10px;font-family:'JetBrains Mono',monospace;">${new Date(n.created_at).toLocaleDateString('fr-FR')}</div>
+      </div>`;
+    });
+    document.getElementById('notes-grid').innerHTML = html || '<div class="empty"><div class="empty-icon">📌</div>// aucune note</div>';
+  } catch(e) {
+    document.getElementById('notes-grid').innerHTML = '<div class="empty">// Connectez-vous pour voir les notes</div>';
+  }
+}
+
+async function addNote() {
+  const titre = document.getElementById('note-titre').value.trim();
+  const contenu = document.getElementById('note-contenu').value.trim();
+  if (!titre || !contenu) { toast('❌ Titre et contenu requis', 'er'); return; }
+  try {
+    await api('POST', '/notes', { titre, contenu, couleur: noteColor });
+    document.getElementById('note-titre').value = '';
+    document.getElementById('note-contenu').value = '';
+    toast('📌 Note ajoutée !');
+    loadNotes();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+async function deleteNote(id) {
+  try {
+    await api('DELETE', '/notes/' + id);
+    toast('🗑️ Note supprimée');
+    loadNotes();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+function selNoteColor(el) {
+  document.querySelectorAll('#pan-notes .cp').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  noteColor = el.dataset.color;
+}
+
+// ════════════════════════════════════
+// AVOCATS CRUD
+// ════════════════════════════════════
+async function addAvocat() {
+  const nom = document.getElementById('new-av').value.trim();
+  const grade = document.getElementById('new-av-grade').value;
+  if (!nom) { toast('❌ Nom requis', 'er'); return; }
+  try {
+    await api('POST', '/avocats', { nom, grade });
+    document.getElementById('new-av').value = '';
+    toast('✅ Avocat ajouté : ' + nom);
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+async function deleteAvocat(id) {
+  try {
+    await api('DELETE', '/avocats/' + id);
+    toast('🗑️ Avocat supprimé');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+// ════════════════════════════════════
+// INTERVENTIONS CRUD
+// ════════════════════════════════════
+async function deleteInt(id) {
+  try {
+    await api('DELETE', '/interventions/' + id);
+    toast('🗑️ Intervention supprimée');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+function openModif(id, av, li, cl, no, prio) {
+  document.getElementById('mod-id').value = id;
+  document.getElementById('mod-av').value = av;
+  document.getElementById('mod-li').value = li;
+  document.getElementById('mod-cl').value = cl;
+  document.getElementById('mod-no').value = no;
+  document.getElementById('mod-prio').value = prio || 'normal';
+  openModal('modal-mod');
+}
+
+async function saveModif() {
+  const id = document.getElementById('mod-id').value;
+  try {
+    await api('PUT', '/interventions/' + id, {
+      avocat: document.getElementById('mod-av').value,
+      lien: document.getElementById('mod-li').value,
+      client: document.getElementById('mod-cl').value,
+      note: document.getElementById('mod-no').value,
+      priorite: document.getElementById('mod-prio').value
+    });
+    closeModal('modal-mod');
+    toast('✅ Intervention modifiée');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+// ════════════════════════════════════
+// BANS
+// ════════════════════════════════════
+function openBan(av) {
+  document.getElementById('ban-av').value = av;
+  document.getElementById('ban-raison').value = '';
+  openModal('modal-ban');
+}
+
+async function doBan() {
+  const avocat = document.getElementById('ban-av').value;
+  const dureeMinutes = document.getElementById('ban-duree').value;
+  const raison = document.getElementById('ban-raison').value;
+  try {
+    await api('POST', '/bans', { avocat, dureeMinutes, raison });
+    closeModal('modal-ban');
+    toast('🚫 ' + avocat + ' suspendu');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+async function deban(avocat) {
+  try {
+    await api('DELETE', '/bans/' + encodeURIComponent(avocat));
+    toast('✅ ' + avocat + ' débanni');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+// ════════════════════════════════════
+// OBJECTIFS
+// ════════════════════════════════════
+async function saveObjectifs() {
+  const obj = { '__global__': parseInt(document.getElementById('obj-global').value) || 20 };
+  allAvocats.forEach(a => {
+    const key = 'obj-' + a.nom.replace(/[^a-z0-9]/gi, '_');
+    const el = document.getElementById(key);
+    if (el && el.value) obj[a.nom] = parseInt(el.value);
+  });
+  try {
+    await api('POST', '/objectifs', obj);
+    toast('💾 Objectifs sauvegardés');
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+// ════════════════════════════════════
+// DISCORD
+// ════════════════════════════════════
+function selColor(el) {
+  document.querySelectorAll('#pan-disc .cp').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  discordColor = el.dataset.color;
+}
+
+async function sendDiscord() {
+  const titre = document.getElementById('disc-titre').value;
+  const message = document.getElementById('disc-msg').value;
+  if (!message) { toast('❌ Message requis', 'er'); return; }
+  try {
+    await api('POST', '/discord/message', { titre, message, color: discordColor });
+    toast('📨 Message envoyé sur Discord !');
+    document.getElementById('disc-titre').value = '';
+    document.getElementById('disc-msg').value = '';
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+async function sendAnnonce(type) {
+  try {
+    await api('POST', '/discord/annonce/' + type);
+    toast('✅ Annonce envoyée !');
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+async function resetStats() {
+  try {
+    await api('POST', '/stats/reset');
+    toast('🔄 Stats réinitialisées');
+    loadPanel();
+  } catch(e) { toast('❌ ' + e.message, 'er'); }
+}
+
+// ════════════════════════════════════
+// TABS
+// ════════════════════════════════════
+function swTab(btn, name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.pan').forEach(p => p.classList.remove('on'));
+  document.getElementById('pan-' + name).classList.add('on');
+  if (name === 'stats') loadPanel();
+  if (name === 'notes') loadNotes();
+}
+
+// ════════════════════════════════════
+// MODALS
+// ════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); });
+});
+
+// ════════════════════════════════════
+// UTILS
+// ════════════════════════════════════
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+// Keyboard PIN
+document.addEventListener('keydown', e => {
+  if (currentPage !== 'admin') return;
+  if (e.key >= '0' && e.key <= '9') pinPress(e.key);
+  else if (e.key === 'Backspace') pinPress('del');
+  else if (e.key === 'Enter' && pinCode.length === 4) doLogin();
+});
+
+// ── INIT ──
+(async () => {
+  // Vérifier si déjà connecté
+  try {
+    const res = await api('GET', '/auth/check');
+    if (res.isAdmin) isAdmin = true;
+  } catch(e) {}
+  loadHeroStats();
+})();
+</script>
+</body>
+</html>
